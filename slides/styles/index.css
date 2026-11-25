@@ -326,3 +326,51 @@ html.light .slidev-layout.end {
 .slidev-layout .clusters i:nth-child(1) { left: 10%; top: 20%; }
 .slidev-layout .clusters i:nth-child(2) { left: 55%; top: 35%; }
 .slidev-layout .clusters i:nth-child(3) { left: 30%; top: 65%; }
+
+
+/* Semana 12 · NGS: imágenes legibles en modo oscuro y diagramas nativos */
+.slidev-layout .img-card { background: #fff; border: 1px solid var(--bio-line); border-radius: 0.6rem; box-shadow: 0 6px 16px var(--bio-shadow); padding: 0.35rem; }
+.slidev-layout .gallery { display: grid; gap: 0.8rem; grid-template-columns: repeat(3, 1fr); }
+.slidev-layout .gallery figure { margin: 0; text-align: center; }
+.slidev-layout .gallery img { height: 9.5rem; object-fit: contain; width: 100%; }
+.slidev-layout .gallery figcaption { color: var(--bio-muted); font-size: 0.62rem; margin-top: 0.3rem; }
+.slidev-layout .gallery figcaption b { color: var(--bio-cyan); display: block; font-size: 0.72rem; }
+
+/* Construcción de biblioteca: adaptadores + inserto */
+.slidev-layout .construct { border-radius: 0.45rem; box-shadow: 0 6px 16px var(--bio-shadow); display: flex; font-family: 'Fira Code', monospace; font-size: 0.6rem; overflow: hidden; }
+.slidev-layout .construct span { color: #07111f; font-weight: 700; padding: 0.6rem 0.35rem; text-align: center; }
+.slidev-layout .construct .p5 { background: #f7c75c; flex: 1; }
+.slidev-layout .construct .idx { background: #a78bfa; flex: 0.8; }
+.slidev-layout .construct .sp { background: #6ea8ff; flex: 1; }
+.slidev-layout .construct .ins { background: #70d6a8; flex: 3.2; }
+.slidev-layout .construct .p7 { background: #ff8f9c; flex: 1; }
+.slidev-layout .legend { display: flex; flex-wrap: wrap; font-size: 0.62rem; gap: 0.4rem 1rem; margin-top: 0.5rem; }
+.slidev-layout .legend i { border-radius: 2px; display: inline-block; height: 0.6rem; margin-right: 0.3rem; vertical-align: middle; width: 0.9rem; }
+
+/* Paired-end */
+.slidev-layout .pe { display: flex; flex-direction: column; font-size: 0.68rem; gap: 0.45rem; }
+.slidev-layout .pe-row { display: flex; }
+.slidev-layout .pe-frag { background: color-mix(in srgb, var(--bio-green) 25%, var(--bio-panel)); border: 2px solid var(--bio-green); border-radius: 0.3rem; flex: 1; padding: 0.35rem; text-align: center; }
+.slidev-layout .pe-ad { background: var(--bio-gold); border-radius: 0.3rem; width: 2.2rem; }
+.slidev-layout .pe-r1, .slidev-layout .pe-r2 { border-radius: 0.3rem; color: #07111f; font-weight: 700; padding: 0.3rem 0.6rem; width: 42%; }
+.slidev-layout .pe-r1 { background: var(--bio-cyan); margin-left: 2.2rem; }
+.slidev-layout .pe-r2 { background: var(--bio-violet); margin-left: auto; margin-right: 2.2rem; text-align: right; }
+
+/* Ciclos SBS */
+.slidev-layout .sbs { display: flex; gap: 0.5rem; justify-content: center; }
+.slidev-layout .sbs-col { align-items: center; display: flex; flex-direction: column; gap: 0.4rem; }
+.slidev-layout .sbs-col small { color: var(--bio-muted); font-size: 0.6rem; height: 1rem; }
+.slidev-layout .sbs-col b { align-items: center; color: var(--bio-muted); display: flex; font-size: 0.7rem; height: 2rem; }
+.slidev-layout .sbs-col i { align-items: center; border-radius: 50%; color: #07111f; display: flex; font-size: 0.75rem; font-style: normal; font-weight: 800; height: 2rem; justify-content: center; width: 2rem; }
+.slidev-layout .base-A { background: #70d6a8; box-shadow: 0 0 12px #70d6a8; }
+.slidev-layout .base-C { background: #6ea8ff; box-shadow: 0 0 12px #6ea8ff; }
+.slidev-layout .base-G { background: #f7c75c; box-shadow: 0 0 12px #f7c75c; }
+.slidev-layout .base-T { background: #ff8f9c; box-shadow: 0 0 12px #ff8f9c; }
+
+/* FASTQ coloreado */
+.slidev-layout .fq { background: var(--bio-code); border: 1px solid var(--bio-line); border-radius: 0.6rem; font-family: 'Fira Code', monospace; font-size: 0.66rem; line-height: 1.7; padding: 0.7rem 0.9rem; overflow-x: auto; white-space: nowrap; }
+.slidev-layout .fq .h { color: var(--bio-cyan); }
+.slidev-layout .fq .s { color: var(--bio-green); }
+.slidev-layout .fq .p { color: var(--bio-muted); }
+.slidev-layout .fq .q { color: var(--bio-gold); }
+.slidev-layout .fq .tag { color: var(--bio-muted); float: right; font-family: Inter, sans-serif; font-size: 0.58rem; margin-left: 1.5rem; }
