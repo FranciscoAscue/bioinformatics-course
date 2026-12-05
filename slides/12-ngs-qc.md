@@ -692,7 +692,6 @@ layout: theory
 <div class="panel amber" v-click>
 <strong>Herramientas</strong>
 <ul class="text-sm mt-2">
-  <li><b>fastp</b>: todo en un paso, reporte HTML</li>
   <li><b>Trim Galore</b>: Cutadapt + FastQC</li>
   <li><b>Trimmomatic</b>: control fino por pasos</li>
 </ul>
@@ -708,7 +707,7 @@ layout: lab
 
 ```bash
 conda create -n ngsqc -c conda-forge -c bioconda \
-  fastqc multiqc fastp trim-galore
+  fastqc multiqc trim-galore
 conda activate ngsqc
 ```
 
@@ -763,47 +762,15 @@ multiqc qc/raw -o qc/raw -n multiqc_raw.html
 layout: lab
 ---
 
-## 2 · Filtrar el par con fastp
-
-```bash {1-2|3|4|5}
-fastp -i aislado_R1.fastq.gz -I aislado_R2.fastq.gz \
-  -o clean/aislado_R1.fastq.gz -O clean/aislado_R2.fastq.gz \
-  --detect_adapter_for_pe --cut_tail --cut_mean_quality 20 \
-  --length_required 50 --thread 4 \
-  --html qc/fastp.html --json qc/fastp.json
-```
-
-<div class="grid grid-cols-3 gap-3 mt-4">
-
-<div class="panel" v-click>
-<strong><code>--detect_adapter_for_pe</code></strong>
-<small>Detecta adaptadores usando el solapamiento de R1 y R2.</small>
-</div>
-
-<div class="panel amber" v-click>
-<strong><code>--cut_tail</code> · Q20</strong>
-<small>Recorta el extremo 3′ con una ventana deslizante de calidad media 20.</small>
-</div>
-
-<div class="panel violet" v-click>
-<strong><code>--length_required 50</code></strong>
-<small>Descarta lecturas cortas; solo quedan pares completos.</small>
-</div>
-
-</div>
-
-<p class="muted text-xs mt-3" v-click>Q20 y 50 nt son parámetros de práctica. Evalúa la pérdida de lecturas antes de adoptarlos en otro proyecto.</p>
-
----
-layout: lab
----
-
-## Alternativa · Trim Galore
+## 2 · Filtrar el par con Trim Galore
 
 ```bash
 trim_galore --paired --quality 20 --length 50 \
-  --fastqc -o clean_tg/ \
+  -o clean/ \
   aislado_R1.fastq.gz aislado_R2.fastq.gz
+
+mv clean/aislado_R1_val_1.fq.gz clean/aislado_R1.fastq.gz
+mv clean/aislado_R2_val_2.fq.gz clean/aislado_R2.fastq.gz
 ```
 
 <div class="grid grid-cols-2 gap-5 mt-4">
@@ -813,7 +780,6 @@ trim_galore --paired --quality 20 --length 50 \
 <ul class="text-sm mt-2">
   <li>Usa <b>Cutadapt</b> para recortar calidad y adaptadores</li>
   <li>Autodetecta el adaptador Illumina estándar</li>
-  <li><code>--fastqc</code> ejecuta FastQC sobre la salida</li>
 </ul>
 </div>
 
@@ -829,7 +795,7 @@ trim_galore --paired --quality 20 --length 50 \
 </div>
 
 <div class="warn mt-4" v-click>
-Usa <b>una</b> herramienta en la práctica y documenta cuál elegiste y por qué.
+Los nombres finales coinciden con las entradas del ensamblaje de la clase 13.
 </div>
 
 ---
@@ -844,7 +810,7 @@ multiqc qc/raw qc/clean -o qc -n multiqc_comparacion.html
 ```
 
 <div class="grid grid-cols-3 gap-3 mt-4">
-<div class="step" v-click><b>Pares retenidos</b><small>Conteos antes y después en <code>fastp.html</code></small></div>
+<div class="step" v-click><b>Pares retenidos</b><small>Compara los conteos de R1 antes y después y comprueba que coincidan con R2.</small></div>
 <div class="step" v-click><b>Adaptadores residuales</b><small>FastQC · Adapter content</small></div>
 <div class="step" v-click><b>Longitudes finales</b><small>FastQC · Sequence length distribution</small></div>
 </div>
@@ -852,7 +818,7 @@ multiqc qc/raw qc/clean -o qc -n multiqc_comparacion.html
 <div class="stat-flow mt-5" v-click>
   <div><small>FASTQ crudos</small></div><i>→</i>
   <div><small>FastQC</small></div><i>→</i>
-  <div><small>fastp</small></div><i>→</i>
+  <div><small>Trim Galore</small></div><i>→</i>
   <div><small>FastQC</small></div><i>→</i>
   <div><small><b>Ensamblaje</b><br>clase 13</small></div>
 </div>
@@ -909,7 +875,6 @@ layout: theory
 <strong>🔬 Control de calidad</strong>
 <ul class="text-sm mt-2">
   <li><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/" target="_blank">FastQC · módulos</a></li>
-  <li><a href="https://github.com/OpenGene/fastp" target="_blank">fastp · opciones y reportes</a></li>
   <li><a href="https://github.com/FelixKrueger/TrimGalore" target="_blank">Trim Galore · guía de uso</a></li>
   <li><a href="https://docs.seqera.io/multiqc" target="_blank">MultiQC · documentación</a></li>
 </ul>
