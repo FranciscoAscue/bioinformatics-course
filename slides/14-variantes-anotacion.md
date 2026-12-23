@@ -15,120 +15,169 @@ imageCredit: Unsplash · National Cancer Institute
 imageSource: https://unsplash.com/photos/purple-and-pink-dna-illustration-M4jkB3JHmPA
 ---
 
+<div class="template-badge">Detección e interpretación</div>
+
 # Variantes y anotación
 
-<p class="lead">De las lecturas Illumina a un VCF filtrado y una interpretación genómica.</p>
+<p class="lead">Del alineamiento al VCF y la interpretación de variantes.</p>
 
 ---
 layout: theory
 ---
 
-## Del FASTQ al efecto anotado
+## Qué conserva cada archivo
 
 ```mermaid
 flowchart LR
-  A["FASTQ de la semana 12"] --> B["Alinear a referencia"]
-  B --> C["BAM ordenado"]
-  C --> D["Llamar variantes"]
-  D --> E["Normalizar y filtrar"]
-  E --> F["Cruzar con anotación"]
+  A["Lecturas alineadas · BAM"] --> B["Consenso · FASTA"]
+  A --> C["Variantes · VCF"]
+  C --> D["Consecuencias"]
+  E["Genes · GFF3"] --> D
 ```
 
-Usaremos las lecturas del mismo aislado bacteriano no patógeno del ejercicio. El ensamblaje de la semana 13 reconstruye contigs. Aquí reportaremos diferencias respecto de una referencia cercana y documentada.
+- **Bowtie2** sitúa las lecturas sobre la referencia.
+- **iVar** resume el alineamiento en un consenso. Una G puede representar tanto 20/20 como 19/20 lecturas.
+- Comparar el consenso con la referencia revela diferencias. El FASTA por sí solo no permite recuperar esos recuentos.
+
+---
+layout: theory
+---
+
+## 1 · Retomar el alineamiento de la semana 13
+
+Carpeta indicada para el BAM de SARS-CoV-2 del curso
+
+```text
+/home/fascue/Documentos/Curso_bioinformatica/ngs/resultados/ensamblaje_referencia
+```
+
+```mermaid
+flowchart LR
+  A["BAM de Bowtie2"] --> C["Llamado de variantes"]
+  B["Referencia FASTA del alineamiento"] --> C
+  C --> D["VCF"]
+  A --> E["Consenso de iVar"]
+  style D fill:#164e63,color:#fff
+  style E fill:#065f46,color:#fff
+```
+
+El llamador evalúa la evidencia de las lecturas frente a la referencia. El consenso es una salida paralela.
+
+---
+layout: lab
+---
+
+## 2 · Inspeccionar un VCF con BCFtools
+
+Práctica independiente con el archivo de prueba de VCFtools.
+
+```bash
+conda create -n clase14 -c conda-forge -c bioconda bcftools vcftools -y
+conda activate clase14
+mkdir -p clase14 && cd clase14
+base=https://raw.githubusercontent.com/vcftools/vcftools/master/examples
+curl -fL "$base/valid-4.1.vcf" -o ejemplo.vcf
+
+bcftools view -v snps -Ov -o snps.vcf ejemplo.vcf
+bcftools query -f '%CHROM\t%POS\t%REF\t%ALT\t%QUAL\t%FILTER\n' snps.vcf
+```
+
+**QUAL** indica la confianza en la variante. **FILTER** registra el resultado de los filtros aplicados previamente.
+
+---
+layout: lab
+---
+
+## 3 · Filtrar con VCFtools y exportar
+
+```bash
+vcftools --vcf snps.vcf --minQ 30 --recode \
+  --recode-INFO-all --out seleccion
+
+bcftools query -f '%CHROM\t%POS\t%REF\t%ALT\t%QUAL\n' \
+  seleccion.recode.vcf | tee variantes.tsv
+```
+
+El sitio 19:14370 figura como **PASS** con QUAL 29. ¿Qué ocurre al aplicar el nuevo corte?
+
+Repite con `--minQ 20` y `--out flexible`. Compara las posiciones retenidas.
+
+---
+layout: theory
+---
+
+## 4 · Del sitio al codón
+
+```mermaid
+flowchart LR
+  A["CDS · hebra +<br/>100–180 · fase 0"] --> B["Primer codón<br/>100 · 101 · 102"]
+  B --> C["Referencia<br/>G A A"]
+  B --> D["Muestra<br/>G G A"]
+  C --> E["Glutamato · E"]
+  D --> F["Glicina · G"]
+  style C fill:#164e63,color:#fff
+  style D fill:#92400e,color:#fff
+```
+
+En esta CDS ficticia, **101 A→G** cambia la segunda base del codón. El cambio de aminoácido se deduce de la secuencia. Su efecto funcional requiere evidencia adicional.
+
+---
+layout: theory
+---
+
+## Nextclade Web · Leer un informe
+
+[Nextclade en el navegador](https://clades.nextstrain.org/) · Ejemplo de interpretación de un consenso de SARS-CoV-2.
+
+```mermaid
+flowchart TB
+  A["Informe de Nextclade"] --> B["QC<br/>Alertas de calidad"]
+  A --> C["Clado<br/>Clasificación genética"]
+  A --> D["Cambios<br/>Nucleótidos y aminoácidos"]
+  style A fill:#164e63,color:#fff
+```
+
+Una **N** representa una base indeterminada. El informe del consenso no indica cuántas lecturas respaldan cada diferencia.
+
+---
+layout: lab
+---
+
+## Prokka · Anotar contigs bacterianos
+
+Ejemplo independiente con el [FASTA de prueba de Prokka](https://github.com/tseemann/prokka/tree/master/test).
+
+```bash
+conda create -n anotacion -c conda-forge -c bioconda prokka -y
+conda activate anotacion
+base=https://raw.githubusercontent.com/tseemann/prokka/master/test
+curl -fL "$base/genome.fna" -o contigs.fna
+prokka --outdir anotacion --prefix demo --cpus 2 contigs.fna
+cat anotacion/demo.txt
+```
+
+```mermaid
+flowchart LR
+  A["Prokka"] --> B["GFF · coordenadas"]
+  A --> C["FAA · proteínas"]
+  A --> D["FFN · secuencias de genes"]
+```
 
 ---
 
-## Cómo leer un VCF
+## Inspeccionar la anotación
 
-| Campo | Ejemplo | Lectura |
+```bash
+cd anotacion
+awk -F '\t' '$3=="CDS" {print $1,$4,$5,$7; if (++n==3) exit}' demo.gff
+grep -c '^>' demo.faa
+grep '^>' demo.faa | head -3
+```
+
+| Objetivo | Herramientas | Qué revisar |
 |---|---|---|
-| CHROM, POS | chr, 1024 | Contig y posición basada en 1 |
-| REF, ALT | A, G | Alelo de referencia y alternativo |
-| QUAL | 60 | Calidad de la llamada del sitio |
-| FILTER | PASS | Superó los filtros aplicados |
-| FORMAT / DP | DP / 28 | Profundidad de la muestra |
+| Anotar genomas bacterianos | [Prokka](https://github.com/tseemann/prokka), [Bakta](https://github.com/oschwengers/bakta), [PGAP](https://www.ncbi.nlm.nih.gov/genome/annotation_prok/) | CDS y productos predichos |
+| Predecir consecuencias de variantes | SnpEff, Ensembl VEP | Gen, transcrito y cambio proteico |
+| Evaluar completitud en genomas grandes | [BUSCO](https://busco.ezlab.org/) | Ortólogos completos, fragmentados y ausentes |
 
-Un **SNV** cambia una base. Una **indel** modifica la longitud local. Una posición ausente del VCF de variantes puede ser igual a la referencia o carecer de evidencia suficiente.
-
----
-layout: lab
----
-
-## 1 · Alinear las lecturas
-
-Prepara `referencia.fasta` y su anotación `referencia.gff3` de la misma versión. Usa Bash y BWA, Samtools y BCFtools instalados.
-
-```bash
-set -euo pipefail
-bwa index referencia.fasta
-samtools faidx referencia.fasta
-
-bwa mem -t 4 referencia.fasta \
-  clean/aislado_R1.fastq.gz clean/aislado_R2.fastq.gz |
-  samtools sort -o aislado.bam
-
-samtools index aislado.bam
-samtools flagstat aislado.bam
-```
-
-Revisa cuántas lecturas se alinearon. Una referencia distante puede sesgar qué regiones y alelos quedan representados.
-
----
-
-## 2 · Llamar y filtrar variantes
-
-```bash
-bcftools mpileup -Ou -a FORMAT/DP -f referencia.fasta aislado.bam |
-  bcftools call --ploidy 1 -mv -Ou |
-  bcftools norm -f referencia.fasta -m -any -Oz -o variantes.vcf.gz
-
-bcftools filter -s BajaEvidencia -e 'QUAL<30 || FMT/DP<10' \
-  -Oz -o variantes_marcadas.vcf.gz variantes.vcf.gz
-```
-
-- **Haploide:** supuesto del aislado de práctica.
-- **Normalizar:** representar indels de forma comparable y separar alelos alternativos.
-- **QUAL ≥ 30 y DP ≥ 10:** umbrales didácticos para esta muestra. Los sitios de baja evidencia quedan marcados para revisión.
-
----
-
-## 3 · Exportar llamadas a TSV
-
-```bash
-printf 'contig\tpos\tref\talt\tqual\tdp\n' > variantes.tsv
-bcftools view -f PASS -Ou variantes_marcadas.vcf.gz |
-  bcftools query -f '%CHROM\t%POS\t%REF\t%ALT\t%QUAL[\t%DP]\n' \
-  >> variantes.tsv
-```
-
-El ejemplo usa una muestra. La tabla facilita revisar las variantes con un compañero y seleccionar posiciones para inspección visual en el BAM.
-
----
-
-## 4 · Anotar el contexto de una variante
-
-La **anotación de un genoma** delimita elementos como genes y CDS. La **anotación de variantes** sitúa un cambio dentro de esos elementos y puede predecir una consecuencia.
-
-1. Abre el BAM, la referencia y su GFF3 en un visor genómico.
-2. Ubica una posición del TSV y comprueba si cae en CDS, otra región anotada o una región intergénica.
-3. Si está en una CDS, considera hebra, marco y código genético antes de proponer un efecto.
-
-| Ejemplo ilustrativo | Interpretación |
-|---|---|
-| GAA → GAG | Glu → Glu, sustitución sinónima |
-| GAA → GAC | Glu → Asp, sustitución no sinónima |
-
-La sustitución de aminoácido es una predicción de secuencia. Su efecto funcional requiere evidencia adicional.
-
----
-layout: lab
----
-
-## Entrega · VCF filtrado y revisión
-
-- VCF marcado y TSV de variantes que pasan los filtros.
-- Revisión de dos posiciones con soporte, contexto y accesión de referencia.
-- Una limitación relacionada con cobertura, referencia o anotación.
-
-**Lectura:** [Guía de llamadas con BCFtools](https://samtools.github.io/bcftools/howtos/variant-calling.html) · [Manual de BCFtools](https://samtools.github.io/bcftools/bcftools-man.html)
-
+**Entrega** · Tabla de variantes filtradas y tres productos de Prokka. Identifica qué referencia corresponde a cada ejercicio.

@@ -17,7 +17,9 @@ const slideFiles = (await readdir('slides'))
 const allDecks = slideFiles.map(file => {
   const slug = basename(file, '.md')
   const week = Number.parseInt(slug.slice(0, 2), 10)
-  const label = slug
+  const label = week === 14 ? "Variantes y anotación"
+    : week === 15 ? "Interpretación del docking molecular"
+    : slug
     .replace(/^\d+-/, '')
     .replaceAll('-', ' ')
     .replace(/^./, letter => letter.toUpperCase())
@@ -27,7 +29,7 @@ const allDecks = slideFiles.map(file => {
     slug,
     title: slug.startsWith('00-') ? 'Sílabo del curso' : label,
     tag: slug.slice(0, 2),
-    published: week <= 7 || (week >= 9 && week <= 13),
+    published: week <= 7 || (week >= 9 && week <= 15),
     externalUrl: week === 8 ? 'http://evaluacion.asvi.org.pe/' : null,
   }
 })
@@ -136,7 +138,7 @@ const indexHtml = `<!doctype html>
     <header>
       <div class="eyebrow">UNSAAC · 2026-II</div>
       <h1>Análisis Bioinformático</h1>
-      <p>Material disponible: sílabo, semanas 01–07 y 09–13 · parcial en línea</p>
+      <p>Material disponible: sílabo, semanas 01–07 y 09–15 · parcial en línea</p>
       <nav><a href="https://asvi.org.pe/projects/">Proyectos y datos ↗</a><a href="https://github.com/FranciscoAscue/bioinformatics-course">GitHub ↗</a></nav>
     </header>
     <main>${cards}

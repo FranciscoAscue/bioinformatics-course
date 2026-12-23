@@ -1,7 +1,7 @@
 ---
 theme: academic
 layout: course-cover
-title: Docking molecular
+title: Interpretación del docking molecular
 author: Francisco Ascue
 week: Semana 15
 unit: Unidad 2 · Modelado
@@ -15,24 +15,9 @@ imageCredit: Unsplash · National Cancer Institute
 imageSource: https://unsplash.com/photos/purple-and-pink-dna-illustration-M4jkB3JHmPA
 ---
 
-# Docking molecular
+# Interpretación del docking molecular
 
-<p class="lead">Evaluar una pose de unión y documentar un redocking con AutoDock Vina.</p>
-
----
-layout: theory
----
-
-## Qué estima el docking
-
-| Concepto | Significado |
-|---|---|
-| Receptor | Estructura que contiene el sitio de unión |
-| Ligando | Molécula cuya colocación se explora |
-| Pose | Posición, orientación y conformación del ligando |
-| Puntuación | Estimación del modelo para ordenar poses |
-
-En el ejercicio el receptor se mantiene rígido y se explora la flexibilidad del ligando. La puntuación ayuda a comparar poses bajo el mismo protocolo.
+<p class="lead">Qué recibe AutoDock Vina y cómo leer sus resultados.</p>
 
 ---
 layout: visual-right
@@ -42,76 +27,82 @@ credit: PDBe · estructura PDB 1IEP
 sourceUrl: https://www.ebi.ac.uk/pdbe/entry/pdb/1iep
 ---
 
-## Caso de práctica · Complejo c-Abl e imatinib
+## Una proteína y un ligando
 
-Usaremos el ejemplo **1IEP** del tutorial oficial de AutoDock Vina.
+En la estructura **1IEP**, el imatinib ocupa un bolsillo de la proteína c-Abl.
 
-- El complejo experimental aporta una pose de referencia.
-- El **redocking** vuelve a colocar el ligando en el sitio conocido.
-- La comparación evalúa si esta configuración recupera una geometría parecida para ese complejo.
+- **Receptor** · la proteína c-Abl.
+- **Ligando** · el imatinib.
+- **Pose** · la posición, orientación y forma que adopta el ligando en el bolsillo.
+
+Vina explora distintas poses y las ordena según su puntuación.
 
 ---
+layout: theory
+---
 
-## Archivos de entrada y caja de búsqueda
+## Qué entra y qué sale de Vina
 
 ```mermaid
 flowchart LR
-  A["Complejo experimental"] --> B["Receptor PDBQT"]
-  A --> C["Ligando PDBQT"]
-  A --> D["Centro y tamaño de caja"]
-  B --> E["Vina"]
-  C --> E
-  D --> E
-  E --> F["Poses y puntuaciones"]
+  A["Receptor preparado<br/>receptor.pdbqt"] --> V["AutoDock Vina"]
+  B["Ligando preparado<br/>ligando.pdbqt"] --> V
+  C["Caja de búsqueda<br/>centro y tamaño en Å"] --> V
+  V --> D["Archivo de poses<br/>poses.pdbqt"]
+  V --> E["Tabla en la terminal<br/>puntuación y RMSD"]
+  style V fill:#164e63,color:#fff
+  style D fill:#065f46,color:#fff
+  style E fill:#065f46,color:#fff
 ```
 
-Usa los archivos preparados del tutorial. Cuando prepares tus propios archivos con Meeko, documenta estados de protonación, hidrógenos, componentes conservados y enlaces rotables.
+La **caja** delimita la región donde Vina busca poses. En este ejemplo, la centramos en el bolsillo que ocupa el imatinib en 1IEP.
 
 ---
-layout: lab
+layout: theory
 ---
 
-## 1 · Ejecutar el redocking
+## Cómo leer la tabla de resultados
 
-En la carpeta del ejemplo oficial, usa los PDBQT de 1IEP y las coordenadas de caja del tutorial.
+Ejemplo ilustrativo de tres poses del mismo ligando.
 
-```bash
-set -o pipefail
-vina --receptor 1iep_receptor.pdbqt --ligand 1iep_ligand.pdbqt \
-  --center_x 15.190 --center_y 53.903 --center_z 16.917 \
-  --size_x 20 --size_y 20 --size_z 20 \
-  --exhaustiveness 32 --seed 42 --out poses.pdbqt | tee vina.log
+```text
+mode | affinity | dist from best mode
+     | kcal/mol | rmsd l.b. | rmsd u.b.
+   1       -8.7       0.000       0.000
+   2       -8.1       1.234       2.100
+   3       -7.5       3.010       5.430
 ```
 
-Registra versión, caja en Å, semilla y exhaustividad. La exhaustividad controla el esfuerzo de búsqueda.
+- **Mode** identifica cada pose.
+- **Affinity** es la puntuación estimada. Vina coloca primero el valor más negativo.
+- **RMSD** mide la diferencia geométrica respecto a la pose 1. Las dos columnas indican los límites inferior y superior en Å.
+
+---
+layout: theory
+---
+
+## ¿Qué significa que la pose 1 tenga RMSD cero?
+
+La pose 1 se compara consigo misma. Para saber si reproduce la orientación experimental hay que compararla con el imatinib de **1IEP**.
+
+| Resultado | Interpretación |
+|---|---|
+| Pose 1 · −8.7 kcal/mol | Es la mejor puntuada por Vina. |
+| Pose 2 · −8.1 kcal/mol | Queda a 0.6 kcal/mol de la primera. |
+| Pose 3 · RMSD mínimo de 3.01 Å | Su geometría difiere más de la primera que la de la pose 2. |
+
+La puntuación por sí sola no demuestra unión ni actividad biológica.
 
 ---
 
-## 2 · Comparar con la pose experimental
+## Práctica · Interpretar una salida de Vina
 
-1. Abre el complejo experimental y las poses en el mismo sistema de coordenadas.
-2. Superpón el receptor si hiciera falta y revisa la orientación del ligando.
-3. Examina contactos y choques. Si calculas RMSD, usa átomos pesados equivalentes y considera la simetría.
+Usa la tabla de las tres poses para responder en parejas.
 
-Los valores **RMSD l.b.** y **RMSD u.b.** del reporte de Vina se calculan respecto de la mejor pose predicha. Para evaluar el redocking, compara por separado con la pose experimental.
+1. ¿Qué pose revisarías primero y qué dato respalda tu elección?
+2. ¿Cuál de las otras dos poses se parece más a la primera según los intervalos de RMSD?
+3. Para comprobar si el imatinib ocupa el bolsillo como en 1IEP, ¿qué estructuras compararías?
 
----
+**Entrega** · Tres respuestas breves. Cita un valor de la tabla en las dos primeras.
 
-## Interpretar la puntuación
-
-- Registra la puntuación que reporta Vina en kcal/mol.
-- Contrasta la mejor pose por puntuación con su geometría y contactos.
-- Una pose predicha apoya una hipótesis estructural. Afinidad experimental, actividad y selectividad requieren sus propios datos.
-
----
-layout: lab
----
-
-## Entrega · Redocking reproducible
-
-- Comando ejecutado, versión, caja y semilla.
-- Tabla de las tres primeras poses y una captura frente a la pose experimental.
-- Un comentario sobre qué rasgos de la pose se recuperaron y qué limitación tuvo la comparación.
-
-**Datos y procedimiento:** [Tutorial oficial de AutoDock Vina](https://autodock-vina.readthedocs.io/en/latest/docking_basic.html)
-
+[Tutorial de AutoDock Vina](https://autodock-vina.readthedocs.io/en/latest/docking_basic.html) · [Estructura 1IEP](https://www.rcsb.org/structure/1IEP)
