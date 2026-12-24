@@ -193,8 +193,7 @@ Vina puede usar un archivo de configuración con centro y tamaño de caja en Ån
 ```bash
 vina \
   --config prepared/config.txt \
-  --out results/ligand_vina_out.pdbqt \
-  --log results/vina.log
+  --out results/ligand_vina_out.pdbqt
 ```
 
 También puedes correrlo directamente:
